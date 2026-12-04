@@ -267,8 +267,16 @@ export const OnboardingContext = ({children}: Prop) => {
                 { name: "General Retail" }
             ], 
             state: [
-                {name: "RIVERS"}, 
-                {name: "LAGOS"},
+                {name: "ABIA"}, {name: "ADAMAWA"}, {name: "AKWA IBOM"}, {name: "ANAMBRA"},
+                {name: "BAUCHI"}, {name: "BAYELSA"}, {name: "BENUE"}, {name: "BORNO"},
+                {name: "CROSS RIVER"}, {name: "DELTA"}, {name: "EBONYI"}, {name: "EDO"},
+                {name: "EKITI"}, {name: "ENUGU"}, {name: "FCT"}, {name: "GOMBE"},
+                {name: "IMO"}, {name: "JIGAWA"}, {name: "KADUNA"}, {name: "KANO"},
+                {name: "KATSINA"}, {name: "KEBBI"}, {name: "KOGI"}, {name: "KWARA"},
+                {name: "LAGOS"}, {name: "NASARAWA"}, {name: "NIGER"}, {name: "OGUN"},
+                {name: "ONDO"}, {name: "OSUN"}, {name: "OYO"}, {name: "PLATEAU"},
+                {name: "RIVERS"}, {name: "SOKOTO"}, {name: "TARABA"}, {name: "YOBE"},
+                {name: "ZAMFARA"},
             ]
         },
         {

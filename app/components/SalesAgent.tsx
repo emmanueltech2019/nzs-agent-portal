@@ -33,7 +33,7 @@ import ProgressComponent from "./ProgressComponent";
 import NextProgressButtonAndPreview from "./NextProgressButtonAndPreview";
 import SelectionComponent from "./SelectionComponent";
 
-import axios from "../utils/axios";
+import axios from "../utils/agentAxios";
 import { showToast } from "../utils/alert";
 
 const MAX_DESCRIPTION_LENGTH = 160;
@@ -237,9 +237,18 @@ const SalesAgent = () => {
       //   showToast("error", "Please select your account type.");
       //   return false;
       // }
-      const selectedAccountType =
-  accountTypeValue ||
-  currentStep?.accountType;
+//       const selectedAccountType =
+//   accountTypeValue ||
+//   currentStep?.accountType;
+
+// if (!selectedAccountType) {
+//   showToast("error", "Please select your account type.");
+//   return false;
+// }
+const selectedAccountType =
+  typeof accountTypeValue === "string"
+    ? accountTypeValue.trim()
+    : "";
 
 if (!selectedAccountType) {
   showToast("error", "Please select your account type.");
@@ -455,7 +464,7 @@ if (!selectedAccountType) {
       );
       formData.append("cv", steps?.[1]?.cvFile as File);
       formData.append("nin", steps?.[1]?.ninFile as File);
-
+      // setLoading(true);
       const response = await axios.post("/agents/register", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -463,6 +472,7 @@ if (!selectedAccountType) {
       });
 
       if (response.status === 201 || response.status === 200) {
+        setLoading(false);
         setSubmittedAt(
           new Date().toLocaleDateString("en-US", {
             month: "short",
@@ -480,7 +490,7 @@ if (!selectedAccountType) {
         );
       }
     } catch (error: any) {
-      console.error("Agent Registration Failure:", error);
+      // Avoid logging credentials or uploaded identity documents.
 
       const serverMessage =
         error?.response?.data?.message ||
@@ -608,6 +618,47 @@ if (!selectedAccountType) {
   }
 
   return (
+    <>
+    {/* Registration Loading Overlay */}
+{loading && (
+  <div
+    className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm"
+    role="status"
+    aria-live="polite"
+  >
+    <div className="flex flex-col items-center gap-5 rounded-3xl bg-white p-8 shadow-xl">
+
+      {/* Animated Spinner */}
+      <div className="relative flex h-20 w-20 items-center justify-center">
+        <div className="absolute inset-0 rounded-full border-4 border-superlightgreen" />
+
+        <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-majorgreen border-r-majorgreen" />
+
+        <ShieldCheck
+          size={30}
+          className="text-majorgreen"
+        />
+      </div>
+
+      <div className="text-center">
+        <h2 className="text-xl font-extrabold text-black">
+          Submitting Application
+        </h2>
+
+        <p className="mt-2 max-w-xs text-sm text-majorgray">
+          Please do not close this page while we securely
+          process your registration.
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2 text-xs font-semibold text-majorgreen">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-majorgreen" />
+        Processing your details...
+      </div>
+
+    </div>
+  </div>
+)}
     <div className="fixed inset-0 z-50 h-[100dvh] w-full overflow-x-hidden overflow-y-auto bg-white overscroll-contain">
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col">
         {/* Header */}
@@ -1673,27 +1724,10 @@ if (!selectedAccountType) {
         </div>
       </div>
     </div>
+    </>
   );
 };
 
-// type ReviewItemProps = {
-//   label: string;
-//   value?: string | null
-// };
-
-// const ReviewItem = ({ label, value }: ReviewItemProps) => {
-//   return (
-//     <div className="rounded-2xl border border-lightgray bg-white p-4">
-//       <p className="text-xs font-bold uppercase tracking-wider text-majorgray">
-//         {label}
-//       </p>
-
-//       <p className="mt-1.5 break-words text-sm font-semibold text-black">
-//         {value?.trim() || "Not provided"}
-//       </p>
-//     </div>
-//   );
-// };
 type ReviewItemProps = {
   label: string;
   value?: unknown;

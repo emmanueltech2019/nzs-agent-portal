@@ -114,7 +114,7 @@
 // import GoBack from '../components/GoBack'
 // import InputComponent from '../components/InputComponent'
 // import { Button } from '../components/Button'
-// import axios from '../utils/axios'
+// import axios from '../utils/agentAxios'
 
 // const LoginPage = () => {
 //     const router = useRouter()
@@ -229,7 +229,8 @@ import GlobalContainer from '../components/GlobalContainer'
 import GoBack from '../components/GoBack'
 import InputComponent from '../components/InputComponent'
 import { Button } from '../components/Button'
-import axios from '../utils/axios'
+import axios from '../utils/agentAxios'
+import { resolveNetworkRole, roleHome } from '../lib/agent-network'
 
 const LoginPage = () => {
     const router = useRouter()
@@ -270,31 +271,15 @@ const LoginPage = () => {
                 }
             )
 
-            console.log(response)
-
-            // Store authentication data
+            const agent = response.data.agent
+            const normalizedRole = resolveNetworkRole(agent)
+            if (!agent || !response.data.token || normalizedRole === "unknown" || normalizedRole === "hq") throw new Error('Invalid agent login response')
             localStorage.setItem('token', response.data.token)
-            localStorage.setItem(
-                'user',
-                JSON.stringify(response.data.agent.id)
-            )
-            localStorage.setItem(
-                'agentId',
-                response.data.agent.referralCode
-            )
-
-            // Redirect based on role
-            if (response.data.agent.role === 'Sales Agent') {
-                router.push('/sales-agent-dashboard/vendor')
-            } else if (
-                response.data.agent.role === 'Sales Coordinator'
-            ) {
-                router.push('/sales-coordinator-dashboard/brands')
-            } else {
-                setError(
-                    'Your account role is not configured for dashboard access.'
-                )
-            }
+            localStorage.setItem('user', JSON.stringify(agent.id || agent._id))
+            localStorage.setItem('agentId', agent.referralCode || agent.id || agent._id || '')
+            localStorage.setItem('agentRole', normalizedRole)
+            localStorage.setItem('agentProfile', JSON.stringify({id:agent.id||agent._id,firstName:agent.firstName,lastName:agent.lastName,role:normalizedRole,referralCode:agent.referralCode}))
+            router.push(roleHome(normalizedRole))
         } catch (err: any) {
             const message =
                 err?.response?.data?.message ||

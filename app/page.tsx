@@ -274,7 +274,7 @@ import { useProgress } from "./contexts/OnboardingContext";
 import profile from "@/app/src/images/profile.png";
 import star from "@/app/src/images/star.png";
 
-type Role = "sales-agent" | "sales-coordinator";
+type Role = "field-agent" | "state-representative" | "zonal-coordinator";
 
 type SignUpOption = {
   title: string;
@@ -287,27 +287,39 @@ type SignUpOption = {
 
 const signUpOptions: SignUpOption[] = [
   {
-    title: "Sales Agent",
-    route: "sales-agent",
-    desc: "Area-based Marketing",
-    amount: 90375,
-    freqPay: "every month",
+    title: "Field Verification Agent",
+    route: "field-agent",
+    desc: "On-ground vendor verification",
+    amount: 0,
+    freqPay: "performance-based",
     features: [
-      "Manage assigned area",
-      "Track leads and listings",
-      "Build customer relationships",
+      "Scout and physically verify legitimate vendors",
+      "Capture live store evidence and support vendor KYC",
+      "Earn 20% direct verification commission plus monthly production stipend",
     ],
   },
   {
-    title: "Sales Coordinator",
-    route: "sales-coordinator",
-    desc: "State-based Marketing",
-    amount: 150875,
-    freqPay: "every month",
+    title: "State Representative & Buyer Marketer",
+    route: "state-representative",
+    desc: "State-level agent leadership & buyer growth",
+    amount: 0,
+    freqPay: "performance-based",
     features: [
-      "Manage a wider territory",
-      "Coordinate sales activity",
-      "Monitor agents and opportunities",
+      "Recruit, coach and monitor Field Verification Agents",
+      "Drive buyer registrations, delivered orders and local promotions",
+      "Earn agent overrides, buyer commissions, bounties and conditional stipend",
+    ],
+  },
+  {
+    title: "Zonal Coordinator",
+    route: "zonal-coordinator",
+    desc: "Geopolitical-zone command & oversight",
+    amount: 0,
+    freqPay: "performance-based",
+    features: [
+      "Supervise State Representatives across the assigned zone",
+      "Review verification quality and pursue large-scale manufacturers",
+      "Earn zonal overrides, stipend, quarterly bonus and long-term equity eligibility",
     ],
   },
 ];
@@ -416,9 +428,7 @@ export default function Home() {
             </h1>
 
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-majorgray sm:text-base md:text-lg">
-              Join Nigeria&apos;s growing network of sales professionals.
-              Discover opportunities, manage leads, represent businesses,
-              and grow your market presence from one platform.
+              Join Naijazone&apos;s structured field growth network. Apply at the level that matches your assignment, reporting authority and operational responsibility.
             </p>
           </section>
 
@@ -442,8 +452,7 @@ export default function Home() {
                 </h2>
 
                 <p className="mt-1 text-sm text-majorgray">
-                  Select the path that matches how you want to represent
-                  NaijaZone.
+                  Select the operational level you are applying for. Higher roles carry supervisory and territory accountability.
                 </p>
               </div>
 
@@ -470,7 +479,7 @@ export default function Home() {
                         : "border-lightgray bg-white shadow-sm hover:-translate-y-0.5 hover:border-majorgreen/40 hover:shadow-lg"
                     }`}
                   >
-                    {option.route === "sales-agent" && (
+                    {option.route === "field-agent" && (
                       <Image
                         src={star}
                         width={120}

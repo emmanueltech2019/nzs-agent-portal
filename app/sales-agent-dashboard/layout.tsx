@@ -1,66 +1,14 @@
-'use client'
-import { LayoutGrid, Search, Settings, Settings2, User } from 'lucide-react'
-import React, { ReactNode } from 'react'
-import { CreateBusinessContext, useProductProvider } from '../contexts/CreateBusinessContext'
-import { usePathname } from 'next/navigation'
-import Link from 'next/link'
-import { Cog8ToothIcon } from '@heroicons/react/16/solid'
-
-interface Prop {
-    children: ReactNode
+'use client';
+import {useEffect,type ReactNode} from 'react';
+import {usePathname,useRouter} from 'next/navigation';
+import Link from 'next/link';
+import {LayoutGrid,Network,Settings,Store} from 'lucide-react';
+import {useAgentSession} from '../hooks/useAgentSession';
+const tabs=[['vendor','Vendors',Store],['transactions','Transactions',LayoutGrid],['network','Network',Network],['settings','Settings',Settings]] as const;
+export default function AgentLayout({children}:{children:ReactNode}){
+ const pathname=usePathname();const router=useRouter();const {role,loading,error,refreshSession}=useAgentSession();
+ useEffect(()=>{if(!loading&&(role==='state-representative'||role==='zonal-coordinator'))router.replace('/network-dashboard');},[loading,role,router]);
+ if(loading)return <main className="p-8 text-center">Verifying agent session…</main>;
+ if(role!=='field-agent')return <main className="space-y-3 p-8 text-center"><p>{error||'This workspace is reserved for field agents.'}</p><button onClick={()=>void refreshSession()} className="rounded-xl border p-3">Retry</button><Link href="/login" className="ml-3 underline">Sign in</Link></main>;
+ return <div className="min-h-screen w-full">{children}<nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-around bg-[#073b26] p-3 text-white" aria-label="Agent dashboard">{tabs.map(([path,label,Icon])=><Link key={path} href={`/sales-agent-dashboard/${path}`} className={`flex flex-col items-center gap-1 text-xs ${pathname===`/sales-agent-dashboard/${path}`?'text-orange-300':'text-white'}`}><Icon size={24}/>{label}</Link>)}</nav></div>;
 }
-
-const LayoutContent = ({children}: Prop) => {
-    const {addProduct} = useProductProvider()
-    const pathname = usePathname()
-    return (
-        <div className='h-screen w-full overflow-x-hidden'>
-            {children}
-            {addProduct ? (
-                null
-            ) : (
-                <div className='flex flex-col fixed bottom-0 md:w-1/2 w-full items-start'>
-                    <div className="rounded-r-full p-3 bg-majorgreen">
-                        <Search strokeWidth={1} color='white' />
-                    </div>
-                    <div className="flex justify-between items-center p-5 w-full bg-majorgreen">
-                        <Link href={'/sales-agent-dashboard/vendor'}>
-                            <div className={`flex flex-col items-center gap-3 ${pathname === "/sales-agent-dashboard/vendor" ? "text-majororange" : "text-superlightgreen"}`}>
-                                <User fill={pathname === "/sales-agent-dashboard/vendor" ? "#e09427" : "transparent"} strokeWidth={1} size={30} />
-                                <p>Vendors</p>
-                            </div>
-                        </Link>
-                        <Link href={'/sales-agent-dashboard/transactions'}>
-                            <div className={`flex flex-col items-center gap-3 ${pathname === "/sales-agent-dashboard/transactions" ? "text-majororange" : "text-superlightgreen"}`}>
-                                <LayoutGrid fill={pathname === "/sales-agent-dashboard/transactions" ? "#e09427" : "transparent"} strokeWidth={1} size={30} />
-                                <p>Transactions</p>
-                            </div>
-                        </Link>
-                        <Link href={'/sales-agent-dashboard/settings'}>
-                            <div className={`flex flex-col items-center gap-3 ${pathname === "/sales-agent-dashboard/settings" ? "text-majororange" : "text-superlightgreen"}`}>
-                                {pathname === "/sales-agent-dashboard/settings" ? (
-                                    <Cog8ToothIcon className='h-[30px] w-[30px]'   />
-                                ) : (
-                                    <Settings strokeWidth={1} size={30} />
-                                )}
-                                <p>Settings</p>
-                            </div>
-                        </Link>
-                    </div>
-                </div>
-            )}
-        </div>
-    )
-}
-
-const layout = ({children}: Prop) => {
-  return (
-    <CreateBusinessContext>
-        <LayoutContent>
-            {children}
-        </LayoutContent>
-    </CreateBusinessContext>
-  )
-}
-
-export default layout

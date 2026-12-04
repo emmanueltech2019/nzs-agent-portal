@@ -26,7 +26,7 @@
 // import ProgressComponent from "./ProgressComponent";
 // import SelectionComponent from "./SelectionComponent";
 
-// const SalesCoordinator = () => {
+// const SalesCoordinator = ({ applicationRole }: { applicationRole?: string }) => {
 //   const router = useRouter();
 //   const { steps, nextStep, currentIndex, progress, resetProgress, updateStep, accountTypeValue } =
 //     useProgress();
@@ -402,13 +402,13 @@ import GoBack from "./GoBack";
 import ProgressComponent from "./ProgressComponent";
 import NextProgressButtonAndPreview from "./NextProgressButtonAndPreview";
 import SelectionComponent from "./SelectionComponent";
-import axios from "../utils/axios";
+import axios from "../utils/agentAxios";
 import { showToast } from "../utils/alert";
 import { ChevronUpDownIcon } from "@heroicons/react/16/solid";
 
-const SalesCoordinator = () => {
+const SalesCoordinator = ({ applicationRole }: { applicationRole?: string }) => {
   const router = useRouter();
-  const { steps, nextStep, currentIndex, progress, updateStep, accountTypeValue } =
+  const { steps, nextStep, currentIndex, progress, updateStep, accountTypeValue, setAccountTypeValue } =
     useProgress();
     
   const [finished, setFinished] = useState<boolean>(false);
@@ -417,6 +417,7 @@ const SalesCoordinator = () => {
 
   const [active, setActive] = useState<string[]>([]);
   const [stateActive, setStateActive] = useState<string>("");
+  const [zoneActive, setZoneActive] = useState<string>("");
   const [referralCodeInput, setReferralCodeInput] = useState<string>(""); 
 
   useEffect(() => {
@@ -424,6 +425,12 @@ const SalesCoordinator = () => {
       setMounted(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (applicationRole && accountTypeValue !== applicationRole) {
+      setAccountTypeValue(applicationRole);
+    }
+  }, [applicationRole, accountTypeValue, setAccountTypeValue]);
 
   const timeStamp = new Date().toLocaleDateString("en-US", {
     month: "short",
@@ -444,6 +451,15 @@ const SalesCoordinator = () => {
       return;
     }
 
+    if (accountTypeValue === "Zonal Coordinator" && !zoneActive) {
+      showToast("error", "Please select the geopolitical zone you are applying to coordinate.");
+      return;
+    }
+    if (accountTypeValue !== "Zonal Coordinator" && !stateActive) {
+      showToast("error", "Please select your assigned state.");
+      return;
+    }
+
     setLoading(true);
     try {
       const formData = new FormData();
@@ -452,10 +468,18 @@ const SalesCoordinator = () => {
       formData.append("firstName", steps[0].name || "");
       formData.append("lastName", steps[0].surname || "");
       formData.append("description", steps[0].description || "");
-      formData.append("state", stateActive);
+      formData.append("state", accountTypeValue === "Zonal Coordinator" ? "" : stateActive);
+      if (accountTypeValue === "Zonal Coordinator") {
+        formData.append("assignedGeopoliticalZone", zoneActive);
+        formData.append("zone", zoneActive);
+      }
       formData.append("password", steps[0].password || "");
       formData.append("email", steps[0].email || "");
-      formData.append("agentRoleType", accountTypeValue || "");
+      const registrationRole = accountTypeValue === "State Representative & Buyer Marketer"
+        ? "Sales Coordinator"
+        : (accountTypeValue || "Sales Coordinator");
+      formData.append("agentRoleType", registrationRole);
+      formData.append("networkRole", accountTypeValue || registrationRole);
       
       // Step 2: Communication & Referral
       formData.append("phone", steps[1].phone || "");
@@ -487,7 +511,7 @@ const SalesCoordinator = () => {
         setFinished(true);
       }
     } catch (error: any) {
-      console.error("Agent Registration Failure:", error);
+      // Avoid logging credentials or uploaded identity documents.
       const serverMessage = error.response?.data?.message || "Could not complete registration. Check inputs.";
       showToast("error", serverMessage);
     } finally {
@@ -605,9 +629,24 @@ const SalesCoordinator = () => {
                     </div>
                     ))}
                 </div>
-                <div className="flex flex-col gap-3 w-full">
-                    <FlexTextNumber text="State" desc="Available in Nigeria" textNum={9} />
+                {accountTypeValue === "Zonal Coordinator" ? (
+                  <div className="flex flex-col gap-3 w-full">
+                    <FlexTextNumber text="Geopolitical Zone" desc="Select the zone being applied for" textNum={6} />
                     <div className="flex gap-2 flex-wrap">
+                      {["North Central", "North East", "North West", "South East", "South South", "South West"].map((zone) => (
+                        <div key={zone} onClick={() => setZoneActive(zone)}>
+                          <ButtonSimulation
+                            className={`${zoneActive === zone ? "bg-majorgreen text-superlightgreen" : "bg-superlightgreen text-majorgreen"} md:text-md text-sm`}
+                            text={zone}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3 w-full">
+                    <FlexTextNumber text="Assigned State" desc="Select your operational state" textNum={37} />
+                    <div className="flex gap-2 flex-wrap max-h-52 overflow-y-auto">
                     {currentStep.state?.map((st, index) => (
                         <div key={index} onClick={() => setStateActive(st.name)}>
                           <ButtonSimulation
@@ -617,7 +656,8 @@ const SalesCoordinator = () => {
                         </div>
                     ))}
                     </div>
-                </div>
+                  </div>
+                )}
                 <div className="flex justify-center p-5 overflow-hidden rounded-3xl h-80 items-start relative">
                     <Image src={map} width={1000} height={1000} alt="map" className="w-full absolute h-full top-0 left-0 object-cover" />
                     <div className="flex justify-between items-center bg-superlightgreen w-full p-3 rounded-full relative">

@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react';
-import axios from '../utils/axios'; // Adjust your path if needed
+import axios from '../utils/agentAxios'; // Adjust your path if needed
 import { X, Copy, Check } from 'lucide-react';
 
 interface AgentReferralButtonProps {
@@ -26,8 +26,8 @@ const AgentReferralButton = ({ children = "View Code" }: AgentReferralButtonProp
                 );
             // Assuming the agent ID is in response.data.agentId or response.data.id
             const agentId = response.data.data.referralCode 
-            console.log("Agent ID:", agentId);
-            setReferralLink(`https://naijazoneonline.com/auth/sign-up?agentId=${agentId}`);
+            
+            if (agentId) setReferralLink(`https://naijazoneonline.com/auth/sign-up?agentId=${encodeURIComponent(agentId)}`);
         } catch (error) {
             console.error("Error fetching agent profile:", error);
         } finally {
@@ -35,10 +35,9 @@ const AgentReferralButton = ({ children = "View Code" }: AgentReferralButtonProp
         }
     };
 
-    const copyToClipboard = () => {
-        navigator.clipboard.writeText(referralLink);
-        setIsCopied(true);
-        setTimeout(() => setIsCopied(false), 2000);
+    const copyToClipboard = async () => {
+        if (!referralLink) return;
+        try { await navigator.clipboard.writeText(referralLink); setIsCopied(true); setTimeout(() => setIsCopied(false), 2000); } catch { setIsCopied(false); }
     };
 
     return (
@@ -73,6 +72,7 @@ const AgentReferralButton = ({ children = "View Code" }: AgentReferralButtonProp
                                 </div>
                                 <button 
                                     onClick={copyToClipboard}
+                                    disabled={!referralLink}
                                     className="flex items-center justify-center gap-2 w-full bg-majorgreen text-white py-3 rounded-xl font-bold"
                                 >
                                     {isCopied ? <Check size={20} /> : <Copy size={20} />}
